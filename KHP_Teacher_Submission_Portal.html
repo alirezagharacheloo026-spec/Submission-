@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#153d35">
+  <title>KHP | Teacher Submission Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --green: #153d35;
+      --green-2: #1e594c;
+      --ink: #1d2926;
+      --muted: #64716d;
+      --line: #dce5e1;
+      --paper: #ffffff;
+      --bg: #f3f6f4;
+      --danger: #a52e2e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif; line-height: 1.5;
+    }
+    header {
+      background: var(--green); color: white; padding: 26px 18px 24px;
+      border-bottom: 5px solid #b8c9c1;
+    }
+    .header-inner, main, footer { max-width: 760px; margin: 0 auto; }
+    .brand { letter-spacing: .16em; font-size: 13px; font-weight: 700; opacity: .9; }
+    h1 { margin: 7px 0 3px; font-size: clamp(25px, 5vw, 34px); }
+    header p { margin: 0; color: #dce9e4; }
+    main { padding: 26px 16px 40px; }
+    .intro, form {
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: 12px; box-shadow: 0 5px 18px rgba(20,50,40,.045);
+    }
+    .intro { padding: 17px 19px; margin-bottom: 18px; }
+    .intro strong { color: var(--green); }
+    form { padding: 22px; }
+    .section-title {
+      margin: 0 0 18px; padding-bottom: 12px;
+      border-bottom: 1px solid var(--line); color: var(--green);
+      font-size: 18px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .required { color: var(--danger); }
+    input, select, textarea {
+      width: 100%; border: 1px solid #cbd7d1; border-radius: 7px;
+      padding: 12px 13px; font: inherit; color: var(--ink); background: white;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green-2); box-shadow: 0 0 0 3px rgba(30,89,76,.12);
+    }
+    textarea { min-height: 155px; resize: vertical; }
+    .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .hidden { display: none; }
+    button {
+      width: 100%; border: 0; border-radius: 7px; padding: 14px 18px;
+      background: var(--green); color: white; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: background .15s ease;
+    }
+    button:hover { background: var(--green-2); }
+    button:disabled { opacity: .6; cursor: wait; }
+    #status {
+      display: none; margin-top: 16px; border-radius: 7px; padding: 12px 14px;
+      font-size: 14px;
+    }
+    #status.success { display: block; color: #155b38; background: #e8f5ed; border: 1px solid #b8dfc5; }
+    #status.error { display: block; color: #8d2525; background: #fff0f0; border: 1px solid #efc3c3; }
+    footer { padding: 0 16px 25px; color: var(--muted); text-align: center; font-size: 12px; }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; gap: 0; }
+      form { padding: 18px 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">KHP • ACADEMIC MANAGEMENT</div>
+      <h1>Teacher Submission Portal</h1>
+      <p>Lesson plans, student reports and final scores</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <strong>Submission Instructions</strong><br>
+      Complete the form in English. Your submission will be sent directly to the KHP Manager.
+      Please check all information before submitting.
+    </div>
+
+    <form id="submissionForm">
+      <h2 class="section-title">Submission Details</h2>
+
+      <div class="grid">
+        <div class="field">
+          <label for="teacher_name">Teacher's Full Name <span class="required">*</span></label>
+          <input id="teacher_name" name="teacher_name" type="text" maxlength="100" required autocomplete="name" placeholder="First and last name">
+        </div>
+        <div class="field">
+          <label for="class_name">Class / Level <span class="required">*</span></label>
+          <input id="class_name" name="class_name" type="text" maxlength="100" required placeholder="e.g. Prepare 5 – Group A">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="submission_type">Submission Type <span class="required">*</span></label>
+        <select id="submission_type" name="submission_type" required>
+          <option value="">Select a submission type</option>
+          <option value="Lesson Plan">Lesson Plan</option>
+          <option value="Student Report">Student Report</option>
+          <option value="Final Scores">Final Scores</option>
+        </select>
+      </div>
+
+      <div class="field hidden" id="studentField">
+        <label for="student_name">Student Name</label>
+        <input id="student_name" name="student_name" type="text" maxlength="100" placeholder="Student's full name">
+      </div>
+
+      <div class="field hidden" id="scoreField">
+        <label for="score">Final Score (1–100) <span class="required">*</span></label>
+        <input id="score" name="score" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="Enter a score from 1 to 100">
+        <p class="hint">Enter a whole number between 1 and 100.</p>
+      </div>
+
+      <div class="field">
+        <label for="message" id="messageLabel">Message to the Manager <span class="required">*</span></label>
+        <textarea id="message" name="message" maxlength="5000" required placeholder="Write your submission here..."></textarea>
+        <p class="hint" id="messageHint">For reports, begin with: “From [Teacher's Name] to the Manager”.</p>
+      </div>
+
+      <button id="submitButton" type="submit">Submit to KHP Manager</button>
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <footer>KHP Academic Management System</footer>
+
+  <script>
+    // EmailJS public configuration. The Public Key is intended for browser use.
+    const EMAILJS_PUBLIC_KEY = "43WvZgzUPLU3ADhka";
+    const EMAILJS_SERVICE_ID = "service_wbc1a3v";
+    const EMAILJS_TEMPLATE_ID = "template_rn1s2mw";
+
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+    const form = document.getElementById("submissionForm");
+    const typeSelect = document.getElementById("submission_type");
+    const studentField = document.getElementById("studentField");
+    const scoreField = document.getElementById("scoreField");
+    const studentInput = document.getElementById("student_name");
+    const scoreInput = document.getElementById("score");
+    const message = document.getElementById("message");
+    const messageHint = document.getElementById("messageHint");
+    const statusBox = document.getElementById("status");
+    const submitButton = document.getElementById("submitButton");
+
+    function updateFields() {
+      const type = typeSelect.value;
+      const isScores = type === "Final Scores";
+      const isReport = type === "Student Report";
+      studentField.classList.toggle("hidden", !(isScores || isReport));
+      scoreField.classList.toggle("hidden", !isScores);
+      studentInput.required = isScores || isReport;
+      scoreInput.required = isScores;
+
+      if (isScores) {
+        message.placeholder = "Add any relevant notes about these final scores...";
+        messageHint.textContent = "Enter the student's score above. Use this box for any additional notes.";
+      } else if (isReport) {
+        message.placeholder = "From [Teacher's Name] to the Manager:\n\nWrite your student report here...";
+        messageHint.textContent = "Student reports are addressed from you to the Manager.";
+      } else {
+        message.placeholder = "Write your lesson plan here...";
+        messageHint.textContent = "Include lesson aims, activities, materials and any relevant notes.";
+      }
+    }
+    typeSelect.addEventListener("change", updateFields);
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+      statusBox.className = "";
+      statusBox.style.display = "none";
+
+      if (!form.reportValidity()) return;
+
+      const type = typeSelect.value;
+      const score = type === "Final Scores" ? scoreInput.value : "N/A";
+      const now = new Date();
+      const submissionDate = now.toLocaleString("en-GB", {
+        year: "numeric", month: "short", day: "2-digit",
+        hour: "2-digit", minute: "2-digit"
+      });
+
+      const params = {
+        teacher_name: document.getElementById("teacher_name").value.trim(),
+        class_name: document.getElementById("class_name").value.trim(),
+        submission_type: type,
+        student_name: (type === "Final Scores" || type === "Student Report")
+          ? studentInput.value.trim() : "N/A",
+        score: score,
+        submission_date: submissionDate,
+        message: message.value.trim()
+      };
+
+      if (type === "Student Report" &&
+          !params.message.toLowerCase().startsWith("from ")) {
+        params.message = "From " + params.teacher_name + " to the Manager:\n\n" + params.message;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Sending...";
+
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params);
+        statusBox.textContent = "Your submission has been sent successfully to the KHP Manager.";
+        statusBox.className = "success";
+        statusBox.style.display = "block";
+        form.reset();
+        updateFields();
+      } catch (error) {
+        console.error("EmailJS submission error:", error);
+        statusBox.textContent = "The submission could not be sent. Please check your internet connection and try again. If the problem continues, contact the KHP Manager.";
+        statusBox.className = "error";
+        statusBox.style.display = "block";
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit to KHP Manager";
+      }
+    });
+  </script>
+</body>
+</html>
